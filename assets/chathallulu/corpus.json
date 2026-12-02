@@ -1,0 +1,68 @@
+---
+layout: null
+---
+{%- comment -%}
+The site's text, for ChatHallulu's server (tools/chathallulu/api/) and the terminal's grep: one
+passage per entry on the page, in the order the page shows them, plus the bot's own notes in _data/chathallulu.yml. Plain text in the third person.
+{%- endcomment -%}
+{%- capture nl %}
+{% endcapture -%}
+{%- assign p = site.data.profile -%}
+{%- assign bot = site.data.chathallulu -%}
+{%- assign short = p.short_name -%}
+{%- assign f_about = site.data.files | where: "id", "about" | first -%}
+{%- assign f_skills = site.data.files | where: "id", "skills" | first -%}
+{%- assign f_news = site.data.files | where: "id", "news" | first -%}
+{%- assign f_pubs = site.data.files | where: "id", "publications" | first -%}
+{%- assign f_research = site.data.files | where: "id", "research" | first -%}
+{%- assign f_exp = site.data.files | where: "id", "experience" | first -%}
+{%- assign f_edu = site.data.files | where: "id", "education" | first -%}
+{
+"name": {{ p.primary_name | jsonify }},
+"shortName": {{ short | jsonify }},
+"email": {{ p.email | jsonify }},
+"passages": [
+{%- capture t -%}{{ p.primary_name }}{% for x in p.positions %}; {{ x.name }}{% endfor %}.{% if p.open_to %} {{ p.open_to }}.{% endif %} Email: {{ p.email }}. Links: Google Scholar, GitHub, LinkedIn, CV, Resume.{%- endcapture %}
+{"section": "Profile", "title": "Profile", "anchor": "about", "file": {{ f_about.name | jsonify }}, "text": {{ t | jsonify }}},
+{%- for a in bot.about %}
+{"section": "About", "title": "About {{ forloop.index }}", "anchor": "about", "file": {{ f_about.name | jsonify }}, "text": {{ a | strip | jsonify }}},
+{%- endfor %}
+{%- capture t -%}{% for s in p.skills %}{% unless forloop.first %}{{ nl }}{% endunless %}{{ s.name }}: [{{ s.items }}]{% endfor %}{%- endcapture %}
+{"section": "Skills", "title": "Skills", "anchor": "skills", "file": {{ f_skills.name | jsonify }}, "text": {{ t | jsonify }}},
+{%- assign news = site.news | sort: "date" | reverse | slice: 0, site.data.display.homepage.num_news -%}
+{%- capture t -%}{% for n in news %}{% unless forloop.first %}{{ nl }}{% endunless %}{{ n.date | date: "%Y-%m" }}{{ nl }}{{ n.title | strip_html | strip }}{% endfor %}{%- endcapture %}
+{"section": "News", "title": "News", "anchor": "news", "file": {{ f_news.name | jsonify }}, "text": {{ t | jsonify }}},
+{%- assign pubs = site.publications | sort: "date" | reverse -%}
+{%- for item in pubs -%}
+{%- assign authors = item.authors | join: ", " -%}
+{%- capture t -%}{{ item.title }}{{ nl }}{{ authors }}{% if authors contains "*" %} (* equal contribution){% endif %}{{ nl }}{% if item.status %}{{ item.pub }}{% if item.pub %}, {% endif %}{{ item.status }}{% elsif item.pub %}Accepted at {{ item.pub }}{% endif %}{% if item.arxiv %}. arXiv:{{ item.arxiv }}{% endif %}{{ nl }}{{ item.abstract | strip }}{%- endcapture %}
+{"section": "Publications", "title": {{ item.title | jsonify }}, "anchor": {{ item.anchor | jsonify }}, "file": {{ f_pubs.name | jsonify }}, "text": {{ t | jsonify }}},
+{%- endfor -%}
+{%- capture t -%}Current projects{{ nl }}2026 - present{% for item in site.data.research.ongoing %}{{ nl }}{{ item.title }} ({{ item.status }}){{ nl }}{{ item.where }}{% endfor %}{%- endcapture %}
+{"section": "Research", "title": "Current projects", "anchor": "research", "file": {{ f_research.name | jsonify }}, "text": {{ t | jsonify }}},
+{%- for item in site.data.research.projects -%}
+{%- capture t -%}{{ item.title }}{% if item.status %}{{ nl }}{{ item.status }}{% endif %}{{ nl }}{{ item.date }}{{ nl }}{{ item.where }}{% for x in item.points %}{{ nl }}{{ x }}{% endfor %}{{ nl }}keywords: [{{ item.keywords }}]{%- endcapture %}
+{"section": "Research", "title": {{ item.title | jsonify }}, "anchor": "research", "file": {{ f_research.name | jsonify }}, "text": {{ t | jsonify }}},
+{%- endfor -%}
+{%- for item in site.data.experience -%}
+{%- capture t -%}Company: {{ item.name }}{{ nl }}Dates: {{ item.date }}{{ nl }}Job title: {{ item.position }}{{ nl }}Location: {{ item.place }}{% if item.stack %}{{ nl }}Stack: {{ item.stack }}{% endif %}{% for x in item.points %}{{ nl }}{{ x | replace: "&times;", "×" }}{% endfor %}{%- endcapture %}
+{"section": "Industry Experience", "title": {{ item.name | jsonify }}, "anchor": "experience", "file": {{ f_exp.name | jsonify }}, "text": {{ t | jsonify }}},
+{%- endfor -%}
+{%- for item in site.data.projects -%}
+{%- capture t -%}{{ item.title }}{{ nl }}{{ item.date }}{% if item.stack %}{{ nl }}stack: [{{ item.stack }}]{% endif %}{% for x in item.points %}{{ nl }}{{ x }}{% endfor %}{{ nl }}keywords: [{{ item.keywords }}]{%- endcapture %}
+{"section": "Projects", "title": {{ item.title | jsonify }}, "anchor": {{ item.anchor | jsonify }}, "file": {{ "projects/" | append: item.file | jsonify }}, "text": {{ t | jsonify }}},
+{%- endfor -%}
+{%- capture t -%}{{ short }}'s degrees, newest first:{{ nl }}{% for item in p.education %}{% unless forloop.first %}{{ nl }}{% endunless %}{{ item.name }}{{ nl }}{{ item.date }}{{ nl }}{{ item.position | replace: "<br/> ", nl | replace: "<br/>", nl | strip_html | strip }}{% endfor %}{%- endcapture %}
+{"section": "Education and Honors", "title": "Education", "anchor": "education", "file": {{ f_edu.name | jsonify }}, "text": {{ t | jsonify }}},
+{%- comment -%} With the short form, since visitors type "UCA". {%- endcomment -%}
+{%- capture t -%}{{ short }}'s teaching roles, one per line:{% for item in p.teaching %}{{ nl }}{{ item.name | replace: "Course Assistant", "Course Assistant (UCA)" }} ({{ item.date }}){% if item.position %}: {{ item.position }}{% endif %}{% endfor %}{%- endcapture %}
+{"section": "Education and Honors", "title": "Teaching", "anchor": "education", "file": {{ f_edu.name | jsonify }}, "text": {{ t | jsonify }}},
+{%- capture t -%}{{ short }}'s honors and awards, one per line:{% for item in p.awards %}{{ nl }}{{ item.name }} ({{ item.date }}){% endfor %}{%- endcapture %}
+{"section": "Education and Honors", "title": "Honors and Awards", "anchor": "education", "file": {{ f_edu.name | jsonify }}, "text": {{ t | jsonify }}},
+{%- for item in bot.notes %}
+{"section": {{ item.section | jsonify }}, "title": {{ item.title | jsonify }}, "anchor": null, "file": ".chathallulu/notes.md", "text": {{ item.text | strip | jsonify }}}{% unless forloop.last %},{% endunless %}
+{%- endfor %}
+],
+"keys": {{ bot.keys | jsonify }},
+"titleKeys": {{ bot.title_keys | jsonify }}
+}

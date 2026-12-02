@@ -1,0 +1,19 @@
+{%- comment -%}
+A paper's authors, as listed in the sheet, with given names as initials: the site owner in bold, "*" after a name for equal contribution and
+"#" for the corresponding author, then a note explaining the marks that appear.
+{%- endcomment -%}
+{%- assign me = site.data.profile.primary_name -%}
+{%- assign all = include.authors | join: "" -%}
+{%- for a in include.authors -%}
+    {%- assign name = a | remove: "*" | remove: "#" | strip -%}
+    {%- capture marks -%}{% if a contains "*" %}*{% endif %}{% if a contains "#" %}<sup>#</sup>{% endif %}{%- endcapture -%}
+    {%- assign parts = name | split: " " -%}
+    {%- capture short -%}{% for p in parts %}{% if forloop.last %}{{ p }}{% else %}{{ p | slice: 0 }}.&nbsp;{% endif %}{% endfor %}{%- endcapture -%}
+    {%- if name == me %}<strong>{{ short }}{{ marks }}</strong>{% else %}{{ short }}{{ marks }}{% endif -%}
+    {%- unless forloop.last %}, {% endunless -%}
+{%- endfor -%}
+{%- if all contains "*" or all contains "#" %} <mark>(
+    {%- if all contains "*" %}* <i>equal contribution</i>{% endif -%}
+    {%- if all contains "*" and all contains "#" %}, {% endif -%}
+    {%- if all contains "#" %}<sup>#</sup> <i>corresponding author</i>{% endif -%}
+)</mark>{%- endif -%}

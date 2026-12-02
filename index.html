@@ -1,0 +1,173 @@
+---
+layout: vscode
+title: Homepage
+---
+
+{% assign f = site.data.files | where: "id", "about" | first %}
+<section class="file" id="{{ f.id }}" data-name="{{ f.name }}" data-lang="{{ f.lang }}">
+    {% include vscode/file_head.html file=f %}
+    <div class="mobile-profile">{% include vscode/profile.html %}</div>
+    <h2><span class="mk" aria-hidden="true">#</span>About</h2>
+    <div class="bio">{{ site.data.profile.short_bio }}</div>
+</section>
+
+{% assign f = site.data.files | where: "id", "skills" | first %}
+<section class="file" id="{{ f.id }}" data-name="{{ f.name }}" data-lang="{{ f.lang }}">
+    {% include vscode/file_head.html file=f %}
+    <h2><span class="mk" aria-hidden="true">#</span>Skills</h2>
+    {% for item in site.data.profile.skills %}
+    {% include vscode/tokens.html key=item.name list=item.items class="tok-type" %}
+    {% endfor %}
+</section>
+
+{% assign f = site.data.files | where: "id", "news" | first %}
+<section class="file" id="{{ f.id }}" data-name="{{ f.name }}" data-lang="{{ f.lang }}">
+    {% include vscode/file_head.html file=f %}
+    <h2><span class="mk" aria-hidden="true">#</span>News</h2>
+    {% assign news = site.news | sort: "date" | reverse %}
+    {% assign shown = site.data.display.homepage.num_news %}
+    {% for item in news limit: shown %}
+    <p class="log-row"><time datetime="{{ item.date | date: '%Y-%m' }}">{{ item.date | date: "%Y-%m" }}</time><span>{{ item.title }}</span></p>
+    {% endfor %}
+    {% if news.size > shown %}
+    <details class="older">
+        <summary>Older news ({{ news.size | minus: shown }})</summary>
+        {% for item in news offset: shown %}
+        <p class="log-row"><time datetime="{{ item.date | date: '%Y-%m' }}">{{ item.date | date: "%Y-%m" }}</time><span>{{ item.title }}</span></p>
+        {% endfor %}
+    </details>
+    {% endif %}
+</section>
+
+{% assign f = site.data.files | where: "id", "publications" | first %}
+<section class="file" id="{{ f.id }}" data-name="{{ f.name }}" data-lang="{{ f.lang }}">
+    {% include vscode/file_head.html file=f %}
+    <h2><span class="mk" aria-hidden="true">#</span>Publications</h2>
+    {% assign pubs = site.publications | sort: "date" | reverse %}
+    {% for item in pubs %}
+    <article class="entry{% if item.cover %} has-media{% endif %}" id="{{ item.anchor }}">
+        <div class="entry-body">
+        <div class="entry-head">
+            <h3>{{ item.title }}</h3>
+            {% if item.status %}<span class="tag">{{ item.status }}</span>{% endif %}
+            {% if item.pub %}<span class="venue">{{ item.pub }}</span>{% endif %}
+        </div>
+        <p class="authors">{% include vscode/authors.html authors=item.authors %}</p>
+        <p class="abstract">{{ item.abstract }}</p>
+        <p class="chips">
+            {% for link in item.links %}<a class="chip" target="_blank" rel="noopener" href="{{ link[1] }}">{{ link[0] }}</a>{% endfor %}
+        </p>
+        </div>
+        {% include vscode/figure.html src=item.cover alt=item.cover_alt %}
+    </article>
+    {% endfor %}
+</section>
+
+{% assign f = site.data.files | where: "id", "research" | first %}
+<section class="file" id="{{ f.id }}" data-name="{{ f.name }}" data-lang="{{ f.lang }}">
+    {% include vscode/file_head.html file=f %}
+    <h2><span class="mk" aria-hidden="true">#</span>Research</h2>
+
+    <article class="entry">
+        <div class="entry-head">
+            <h3><span class="mk" aria-hidden="true">##</span>Current projects</h3>
+            <span class="date">2026 - present</span>
+        </div>
+        <ul class="points">
+            {% for item in site.data.research.ongoing %}
+            <li><strong>{{ item.title }}</strong> <span class="muted">({{ item.status }})</span><br/><span class="muted">{{ item.where }}</span></li>
+            {% endfor %}
+        </ul>
+    </article>
+
+    {% for item in site.data.research.projects %}
+    <article class="entry">
+        <div class="entry-head">
+            <h3><span class="mk" aria-hidden="true">##</span>{{ item.title }}</h3>
+            {% if item.status %}
+            {% if item.paper %}<a class="badge" href="{{ item.paper }}">{{ item.status }}</a>{% else %}<span class="badge">{{ item.status }}</span>{% endif %}
+            {% endif %}
+            <span class="date">{{ item.date }}</span>
+        </div>
+        <p class="meta">{{ item.where }}</p>
+        <ul class="points">
+            {% for point in item.points %}<li>{{ point }}</li>{% endfor %}
+        </ul>
+        {% include vscode/tokens.html key="keywords" list=item.keywords %}
+    </article>
+    {% endfor %}
+</section>
+
+{% assign f = site.data.files | where: "id", "experience" | first %}
+<section class="file" id="{{ f.id }}" data-name="{{ f.name }}" data-lang="{{ f.lang }}">
+    {% include vscode/file_head.html file=f %}
+    <h2><span class="mk" aria-hidden="true">#</span>Industry Experience</h2>
+    {% for item in site.data.experience %}
+    <article class="entry">
+        <div class="entry-head">
+            <h3><span class="mk" aria-hidden="true">##</span>{{ item.name }}</h3>
+            <span class="date">{{ item.date }}</span>
+        </div>
+        <p class="meta">{{ item.position }} <span class="sep" aria-hidden="true">|</span> {{ item.place }}</p>
+        {% if item.stack %}{% include vscode/tokens.html key="stack" list=item.stack class="tok-type" %}{% endif %}
+        <ul class="points">
+            {% for point in item.points %}<li>{{ point }}</li>{% endfor %}
+        </ul>
+        {% if item.keywords %}{% include vscode/tokens.html key="keywords" list=item.keywords %}{% endif %}
+    </article>
+    {% endfor %}
+</section>
+
+{% assign f = site.data.files | where: "id", "projects" | first %}
+<section class="file" id="{{ f.id }}" data-name="{{ f.name }}" data-lang="{{ f.lang }}">
+    {% include vscode/file_head.html file=f %}
+    <h2><span class="mk" aria-hidden="true">#</span>Projects</h2>
+    {% for item in site.data.projects %}
+    <article class="entry{% if item.cover %} has-media{% endif %}" id="{{ item.anchor }}">
+        <div class="entry-head">
+            <h3><span class="mk" aria-hidden="true">##</span><a class="plain" target="_blank" rel="noopener" href="{{ item.repo }}">{{ item.title }}</a></h3>
+            <a class="chip" target="_blank" rel="noopener" href="{{ item.repo }}"><i class="fab fa-github"></i> Code</a>
+            {% if item.demo %}<a class="chip" target="_blank" rel="noopener" href="{{ item.demo | relative_url }}"><i class="fas fa-play"></i> Demo</a>{% endif %}
+            <span class="date">{{ item.date }}</span>
+        </div>
+        <div class="entry-body">
+        {% if item.stack %}{% include vscode/tokens.html key="stack" list=item.stack class="tok-type" %}{% endif %}
+        <ul class="points">
+            {% for point in item.points %}<li>{{ point }}</li>{% endfor %}
+        </ul>
+        {% include vscode/tokens.html key="keywords" list=item.keywords %}
+        </div>
+        {% include vscode/figure.html src=item.cover alt=item.cover_alt %}
+    </article>
+    {% endfor %}
+</section>
+
+{% assign f = site.data.files | where: "id", "education" | first %}
+<section class="file" id="{{ f.id }}" data-name="{{ f.name }}" data-lang="{{ f.lang }}">
+    {% include vscode/file_head.html file=f %}
+    <h2><span class="mk" aria-hidden="true">#</span>Education and Honors</h2>
+    <div class="edu-grid">
+        <div>
+            <h3><span class="mk" aria-hidden="true">##</span>Education</h3>
+            {% for item in site.data.profile.education %}
+            <div class="edu-item">
+                <p class="edu-name"><strong>{{ item.name }}</strong><span class="date">{{ item.date }}</span></p>
+                <p class="meta">{{ item.position }}</p>
+            </div>
+            {% endfor %}
+            <h3><span class="mk" aria-hidden="true">##</span>Teaching</h3>
+            {% for item in site.data.profile.teaching %}
+            <div class="edu-item">
+                <p class="edu-name">{{ item.name }}<span class="date">{{ item.date }}</span></p>
+                {% if item.position %}<p class="meta">{{ item.position }}</p>{% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        <div>
+            <h3><span class="mk" aria-hidden="true">##</span>Honors and Awards</h3>
+            {% for item in site.data.profile.awards %}
+            <p class="edu-name">{{ item.name }}<span class="date">{{ item.date }}</span></p>
+            {% endfor %}
+        </div>
+    </div>
+</section>

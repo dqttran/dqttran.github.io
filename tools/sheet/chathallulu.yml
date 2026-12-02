@@ -1,0 +1,36 @@
+# ChatHallulu's setup. sheet_to_site.py copies this to _data/chathallulu.yml and adds what the
+# ChatHallulu tab in the sheet holds: the third-person bio (about), the two research notes and the
+# starter questions (starters). assets/chathallulu/corpus.json builds the site's text from the other
+# data files; the chatbot's server (tools/chathallulu/api/) reads that file and answers from it.
+# Nothing here names the site owner: sheet_to_site.py puts the Profile tab's short name in for {name}.
+
+# Passages that are not on the page. Visitors see them as .chathallulu/notes.md when the bot cites one.
+notes:
+- section: ChatHallulu
+  title: About ChatHallulu
+  text: >-
+    ChatHallulu is the chatbot on {name}'s website. The name is a pun on hallucination, which is what
+    language models do. It runs an open language model on Cloudflare Workers AI, so questions typed into it
+    are sent to Cloudflare to be answered; they are not stored by this site. With each question the model
+    reads all of this site's text, answers from it, and cites the passages it used, which are shown under
+    the answer. It remembers the current chat, so follow-up questions work; /clear starts over. It chats
+    about other things too, and answers to general questions are labeled as not from this site. Its
+    instructions are not secret: they are in the site's public source code. It can be wrong.
+
+# Hidden search words for the terminal's grep. The chat model never sees them.
+# By section (every passage in it) and by passage title.
+keys:
+  Profile: contact email reach located location live city based
+  Industry Experience: internship intern job work worked company employer experience
+  Publications: paper papers publish published publication
+  Research: research paper study working advisor advised mentor professor supervisor lab experience
+  Projects: project projects built build side
+  Skills: skill know tool tools stack tech technology language languages framework
+  Education and Honors: school university
+  News: recent latest new
+title_keys:
+  Education: degree degrees study studied student education college undergrad undergraduate graduate grad bachelor master masters phd doctorate gpa grade finish finished
+  Honors and Awards: award awards honor scholarship prize won
+  Research questions: about focus interest interests interested topic topics area problem problems question questions goal goals aim
+  Teaching: teach taught teaching class classes course TA UCA assistant
+  Current projects: now current currently present ongoing working

@@ -1,0 +1,51 @@
+# Asks ChatHallulu one question on the 1st of every month. If it doesn't answer, or answers with a substitute
+# model because Cloudflare retired MODEL, this run fails and GitHub emails you.
+# Costs one question a month of the free allowance. It also keeps the repo's schedules switched on.
+name: Check ChatHallulu
+
+on:
+  schedule:
+    - cron: "0 9 1 * *" # the 1st of each month, 09:00 UTC
+  workflow_dispatch: # or run it by hand from the Actions tab
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ask one question
+        run: |
+          API=$(sed -n 's/^chathallulu_api: *"\([^"]*\)".*/\1/p' _config.yml)
+          SITE=$(sed -n 's/^url: *"\([^"]*\)".*/\1/p' _config.yml)
+          if [ -z "$API" ]; then echo "chathallulu_api is empty in _config.yml, so there is nothing to check."; exit 0; fi
+          OUT=$(curl -s --max-time 60 -X POST "$API" -H "Origin: $SITE" -H 'Content-Type: application/json' \
+            -d '{"q":"Where did he study?","history":[]}')
+          echo "$OUT"
+          END=$(echo "$OUT" | grep '"sources"' || true)
+          if ! echo "$END" | grep -q '"sources":\[{'; then
+            echo "::error::ChatHallulu didn't answer with sources. Open the site and try it; redeploy with: cd tools/chathallulu/api; npx wrangler deploy."
+            exit 1
+          fi
+          if echo "$END" | grep -q '"backup":true'; then
+            MODEL=$(echo "$END" | sed -n 's/.*"model":"\([^"]*\)".*/\1/p')
+            echo "::error::ChatHallulu works, but on a substitute model ($MODEL) because Cloudflare retired MODEL. Choose a new MODEL in tools/chathallulu/api/wrangler.toml, test it, and run npx wrangler deploy."
+            exit 1
+          fi
+          echo "ChatHallulu answered with sources."
+
+  # GitHub turns off scheduled workflows in a public repo after 60 days without a commit. Switching them on
+  # again here each month restarts that count, so the hourly build and this check keep running.
+  keep-schedules-on:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: |
+          gh workflow enable pages.yml
+          gh workflow enable chathallulu-check.yml
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

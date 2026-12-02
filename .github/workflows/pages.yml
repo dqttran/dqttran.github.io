@@ -1,0 +1,74 @@
+# Builds the site from the Google Sheet (secret SHEET_URL) and publishes it. Content never enters the
+# repo: tools/sheet/sheet_to_site.py writes it on the runner, then Jekyll builds. Checks the sheet every
+# hour and publishes when something changed; also runs on each push, and from the Actions tab (Run
+# workflow) for an update right away.
+name: Build site
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.compare.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install openpyxl pyyaml
+      - run: python tools/sheet/sheet_to_site.py
+        env:
+          SHEET_URL: ${{ secrets.SHEET_URL }}
+      # Publishes only when the sheet's content or the code differs from the live site, so the site's
+      # "Updated" date is the last real change, not the last hourly run. build.txt on the site holds a
+      # fingerprint of both.
+      - id: compare
+        run: |
+          STAMP=$( { echo "$GITHUB_SHA"; find _data _publications _news assets/uploads -type f -print0 2>/dev/null \
+            | sort -z | xargs -0 -r sha256sum; } | sha256sum | cut -c1-64)
+          SITE=$(sed -n 's/^url: *"\([^"]*\)".*/\1/p' _config.yml)
+          LIVE=$(curl -fsS --max-time 20 "$SITE/build.txt?t=$(date +%s)" || true)
+          echo "$STAMP" > build.txt
+          if [ "$STAMP" = "$LIVE" ]; then
+            echo "Nothing changed since the live version, so nothing to publish."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.compare.outputs.changed == 'true'
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+      - if: steps.compare.outputs.changed == 'true'
+        run: bundle exec jekyll build
+        env:
+          JEKYLL_ENV: production
+      - if: steps.compare.outputs.changed == 'true'
+        uses: actions/upload-pages-artifact@v3
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
