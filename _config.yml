@@ -1,0 +1,28 @@
+# Site settings
+# The name and description come from the sheet's Profile tab (_data/profile.yml).
+url: "https://dqttran.github.io"
+baseurl: "" # user site, served from the domain root
+repository: "dqttran/dqttran.github.io" # the terminal's hidden `update` command opens its Actions page
+timezone: America/New_York
+
+# ChatHallulu's server: the address `npx wrangler deploy` prints in tools/chathallulu/api.
+# Empty means the chatbot says it isn't switched on yet.
+chathallulu_api: "https://chathallulu.dantern.workers.dev"
+
+# Build settings
+markdown: kramdown
+plugins:
+  - jekyll-email-protect
+
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - README.md
+  - vendor
+  - misc
+  - .claude
+  - tools # ChatHallulu tests, not part of the site
+
+collections:
+  - publications
+  - news

@@ -1,0 +1,19 @@
+{%- comment -%} A made-up example of the agent loop: think, call a tool, read its output, answer. The scan (assets/images/vqa-scan.svg) is a real axial T2 MRI, mirrored to be symmetric, with a tumor added, then traced into flat grays; on such images the patient's left is on the right. {%- endcomment -%}
+{%- assign ex = include.item.anim_example -%}
+<figure class="media demo demo-vqa">
+    <div class="mv-q">{{ ex[0] | default: "Is there a tumor in this brain MRI? If so, locate it." | escape }}</div>
+    <div class="mv-scan" aria-hidden="true">
+        <svg viewBox="13 6.5 74 87">
+            <image href="{{ '/assets/images/vqa-scan.svg' | relative_url }}" width="100" height="100" />
+            <rect class="mv-box" x="57.5" y="25" width="20" height="21" rx="1.5" fill="none" stroke="#3794ff" stroke-width="1.5" />
+        </svg>
+        <span class="mv-box mv-tag">tumor 0.95</span>
+    </div>
+    <div class="mv-trace">
+        <div class="mv-step mv-1"><span class="c">thought:</span> {{ ex[1] | default: "a detection tool can find the tumor" | escape }}</div>
+        <div class="mv-step mv-2"><span class="k">grounding_dino</span>(<span class="s">"tumor"</span>)</div>
+        <div class="mv-step mv-3"><span class="o">&rarr;</span> <span class="n">[0.58 0.25 0.78 0.46]</span></div>
+    </div>
+    <div class="mv-step mv-4 mv-ans">{{ ex[2] | default: "Yes. The tumor is in the left frontal lobe." | escape }}</div>
+    <figcaption>{{ include.item.anim_caption | default: "The model answers from a detection tool's box." }}</figcaption>
+</figure>

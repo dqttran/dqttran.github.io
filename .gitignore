@@ -1,0 +1,36 @@
+# Jekyll build output and caches
+_site/
+.sass-cache/
+.jekyll-cache/
+.jekyll-metadata
+
+# Bundler
+.bundle/
+vendor/
+Gemfile.lock
+
+# Cloudflare Wrangler's local files (ChatHallulu's server)
+.wrangler/
+
+# Python cache
+__pycache__/
+
+# Site content, written from the Google Sheet at build time by tools/sheet/sheet_to_site.py.
+# _data/display.yml and _data/files.yml are hand-written and stay in git.
+_data/profile.yml
+_data/experience.yml
+_data/projects.yml
+_data/research.yml
+_data/chathallulu.yml
+_publications/
+_news/
+assets/uploads/
+tools/chathallulu/cases.txt
+
+# Private working files
+misc/
+
+# Local tool settings and output
+.claude/settings.local.json
+.playwright-mcp/
+.DS_Store

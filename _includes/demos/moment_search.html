@@ -1,0 +1,24 @@
+{%- comment -%} How Ctrl F-ilm works: every video is indexed as short windows (the cells), the query is scored against all of them at once (a cell's brightness is its similarity, --s), the video with the best window wins, then a per-frame score curve over that video, cut at a threshold, gives the seconds. {%- endcomment -%}
+{%- assign videos = "87|.30,.35,.50,.45,.30,.25,.40,.55,.35,.30;1093|.25,.30,.30,.60,.65,.40,.30,.25,.30,.20;412|.30,.35,.30,.40,.45,.50,.95,1,.60,.35" | split: ";" -%}
+{%- assign ex = include.item.anim_example -%}
+{%- assign query = ex[0] | default: "a dog catches a frisbee" -%}
+<figure class="media demo demo-film">
+    <div class="df-search" aria-hidden="true"><i class="fas fa-search"></i><span class="df-q" style="--n: {{ query.size }}">{{ query | escape }}</span></div>
+    <div class="df-corpus" aria-hidden="true">
+        {%- for v in videos %}
+        {%- assign parts = v | split: "|" %}{% assign scores = parts[1] | split: "," %}
+        <div class="df-video{% if forloop.last %} win{% endif %}"><span class="df-id">video {{ parts[0] }}</span><div class="df-strip">
+            {%- for s in scores %}<i class="df-frame{% if parts[0] == "412" and forloop.index >= 7 and forloop.index <= 8 %} hit{% endif %}" style="--s: {{ s }}"></i>{% endfor -%}
+        </div></div>
+        {%- endfor %}
+        <div class="df-video df-curve-row"><span class="df-id">frames</span>
+            <svg class="df-curve" viewBox="0 0 100 20" preserveAspectRatio="none">
+                <rect class="df-span" x="60" y="0" width="20" height="20" />
+                <line class="df-thresh" x1="0" y1="6" x2="100" y2="6" />
+                <polyline points="0,16 5,15 15,16 25,14 35,13 45,12 55,9 62,4 66,3 74,2 78,4 85,10 95,15 100,16" />
+            </svg>
+        </div>
+    </div>
+    <div class="df-result" aria-hidden="true"><span>video 412</span><span class="df-time">{{ ex[1] | default: "2:41 to 2:47" | escape }}</span></div>
+    <figcaption>{{ include.item.anim_caption | default: "A query is matched against short windows of every video at once, then narrowed to the exact seconds." }}</figcaption>
+</figure>

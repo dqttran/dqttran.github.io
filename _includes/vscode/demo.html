@@ -1,0 +1,2 @@
+{%- comment -%} The animated demo an entry picks in the sheet's Animation column, or nothing. The demos live in _includes/demos/ and take their text from the entry's Animation example and Animation caption. {%- endcomment -%}
+{%- if include.item.anim -%}{% include demos/{{ include.item.anim }}.html item=include.item %}{%- endif -%}

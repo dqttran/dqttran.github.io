@@ -1,0 +1,11 @@
+{%- comment -%} Bullets and keywords of a research or project entry. With a summary line, the bullets fold under "Details", below the keywords. {%- endcomment -%}
+{% assign it = include.item %}
+{% capture pts %}<ul class="points">{% for point in it.points %}<li>{{ point }}</li>{% endfor %}</ul>{% endcapture %}
+{% if it.summary %}
+<p class="summary">{{ it.summary }}</p>
+{% if it.keywords %}{% include vscode/tokens.html key="keywords" list=it.keywords %}{% endif %}
+{% if it.points %}<details class="more"><summary>Details</summary>{{ pts }}</details>{% endif %}
+{% else %}
+{{ pts }}
+{% if it.keywords %}{% include vscode/tokens.html key="keywords" list=it.keywords %}{% endif %}
+{% endif %}

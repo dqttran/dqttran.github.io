@@ -1,0 +1,24 @@
+{%- comment -%} How MultAttnAttrib works, per answer sentence: retrieval heads give each part of the document an attention score (the bars), and parts over their threshold (the dashed marks; text and images have separate ones; the two images get a bar each, left and right) are the evidence. --a1 and --a2 are each part's scores for sentence one and two. {%- endcomment -%}
+{%- assign ex = include.item.anim_example -%}
+<figure class="media demo demo-attr">
+    <div class="da-doc" aria-hidden="true">
+        <div class="da-head"><span class="demo-tag">report.pdf</span><span class="demo-tag">attention</span></div>
+        <div class="da-row" style="--a1: 88%; --a2: 22%"><i class="ln s1"></i><b class="da-bar s1"></b></div>
+        <div class="da-row" style="--a1: 34%; --a2: 30%"><i class="ln"></i><b class="da-bar"></b></div>
+        <div class="da-row" style="--a1: 22%; --a2: 18%"><i class="ln short"></i><b class="da-bar"></b></div>
+        <div class="da-row da-row-img">
+            <div class="da-imgs">
+                <div class="da-img"><svg viewBox="0 0 60 28" preserveAspectRatio="none"><path d="M10,24V14M22,24V9M34,24V17M46,24V11"/></svg></div>
+                <div class="da-img s2"><svg viewBox="0 0 60 28" preserveAspectRatio="none"><polyline points="2,24 12,20 22,21 32,13 42,6 50,10 58,8"/></svg></div>
+            </div>
+            <div class="da-bars"><b class="da-bar" style="--a1: 14%; --a2: 36%"></b><b class="da-bar s2" style="--a1: 26%; --a2: 84%"></b></div>
+        </div>
+        <div class="da-row" style="--a1: 18%; --a2: 26%"><i class="ln"></i><b class="da-bar"></b></div>
+        <div class="da-row" style="--a1: 12%; --a2: 14%"><i class="ln short"></i><b class="da-bar"></b></div>
+    </div>
+    <div class="da-ans">
+        <span class="demo-tag" aria-hidden="true">answer</span>
+        <div class="da-text"><span class="s1" tabindex="0">{{ ex[0] | default: "Revenue rose 12% this quarter." | escape }}</span> <span class="s2" tabindex="0">{{ ex[1] | default: "August was the strongest month." | escape }}</span></div>
+    </div>
+    <figcaption>{{ include.item.anim_caption | default: "As the model reads, a few retrieval heads mark the evidence at a seventh of the prompting latency." }}</figcaption>
+</figure>
